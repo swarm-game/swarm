@@ -23,6 +23,12 @@ def ifC: ∀ a. Cmd Bool -> {Cmd a} -> {Cmd a} -> Cmd a
   if b then else
 end
 
+def ifC_: ∀ a. Cmd Bool -> {Cmd a} -> {Cmd b} -> Cmd Unit
+  = \test. \then. \else.
+  b <- test;
+  if b {force then; pure ()} {force else; pure ()}
+end
+
 def notC: Cmd Bool -> Cmd Bool = \c. b <- c; pure (not b) end
 
 def andC: Cmd Bool -> Cmd Bool -> Cmd Bool
