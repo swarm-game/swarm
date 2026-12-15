@@ -73,7 +73,7 @@ parseTermAtom2 =
         <|> TConst <$> parseConst
         <|> TVar <$> tmVar
         <|> TDir <$> parseDirection
-        <|> TInt <$> integer
+        <|> uncurry TInt <$> integer
         <|> TText <$> textLiteral
         <|> TBool <$> ((True <$ reserved "true") <|> (False <$ reserved "false") <?> "boolean literal")
         <|> reserved "require" *> parseRequire
@@ -124,7 +124,7 @@ parseRequire = TRequire <$> (textLiteral <?> "device name in double quotes")
 -- | Parse the contents of a @stock@ statement.
 parseStock :: Parser (Term Raw)
 parseStock =
-  (TStock . fromIntegral <$> integer)
+  (TStock . fromIntegral . fst <$> integer)
     <*> (textLiteral <?> "entity name in double quotes")
 
 -- | Construct an 'SLet', automatically filling in the Boolean field

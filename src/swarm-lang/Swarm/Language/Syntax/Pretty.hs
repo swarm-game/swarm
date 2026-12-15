@@ -41,6 +41,7 @@ import Swarm.Language.Syntax.Util (eraseRaw, unTuple)
 import Swarm.Language.TDVar (TDVar)
 import Swarm.Language.Types
 import Swarm.Pretty (PrettyPrec (..), encloseWithIndent, pparens, ppr, prettyEquality, prettyPrecApp)
+import Text.Printf (printf)
 import Text.Show.Unicode (ushow)
 
 -- | Pretty-print a syntax node with comments.
@@ -76,7 +77,7 @@ instance (Unresolvable (ImportPhaseFor phase), PrettyPrec (Anchor (ImportPhaseFo
     TConst Noop -> prettyPrecApp p (TConst @phase Pure) TUnit
     TConst c -> prettyPrec p c
     TDir d -> ppr d
-    TInt n -> pretty n
+    TInt n b -> prettyInt n b
     TAntiInt v -> "$int:" <> pretty v
     TText s -> fromString (ushow s)
     TAntiText v -> "$str:" <> pretty v
@@ -156,6 +157,13 @@ instance (Unresolvable (ImportPhaseFor phase), PrettyPrec (Anchor (ImportPhaseFo
       let keyword = case ex of NoReExport -> "import"; ReExport -> "export"
        in keyword <+> "\"" <> ppr loc <> "\";" <> line <> ppr t
     SExportIn x t -> "export" <+> ppr x <> ";" <> line <> ppr t
+
+prettyInt :: Integer -> IntegerBase -> Doc ann
+prettyInt n = \case
+  Decimal -> pretty n
+  Binary -> pretty (printf "0b%b" n :: String)
+  Octal -> pretty (printf "0o%o" n :: String)
+  Hexadecimal -> pretty (printf "0x%x" n :: String)
 
 prettyDefinition :: (Unresolvable (ImportPhaseFor phase), PrettyPrec (Anchor (ImportPhaseFor phase))) => Doc ann -> Var -> Maybe (Poly q Type) -> Syntax phase -> Doc ann
 prettyDefinition defName x mty t1 =

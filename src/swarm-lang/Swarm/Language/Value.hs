@@ -249,7 +249,7 @@ prettyValue = prettyText . valueToTerm
 valueToTerm :: Value -> Term Resolved
 valueToTerm = \case
   VUnit -> TUnit
-  VInt n -> TInt n
+  VInt n -> TInt n Decimal
   VText s -> TText s
   VDir d -> TDir d
   VBool b -> TBool b

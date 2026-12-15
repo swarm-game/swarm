@@ -14,6 +14,7 @@ module Swarm.Language.Syntax.AST (
   Exportation (..),
   Syntax (..),
   LetSyntax (..),
+  IntegerBase (..),
   Term (..),
 ) where
 
@@ -71,7 +72,7 @@ instance Plated (Syntax phase) where
       TUnit -> pure syntax
       TConst _ -> pure syntax
       TDir _ -> pure syntax
-      TInt _ -> pure syntax
+      TInt {} -> pure syntax
       TAntiInt _ -> pure syntax
       TText _ -> pure syntax
       TAntiText _ -> pure syntax
@@ -113,6 +114,10 @@ data LetSyntax = LSLet | LSDef
 -- Term: basic syntax tree
 ------------------------------------------------------------
 
+-- | Base used to write an integer literal: decimal, binary, octal, or hexadecimal.
+data IntegerBase = Decimal | Binary | Octal | Hexadecimal
+  deriving (Eq, Ord, Show, Bounded, Enum, Generic, Data, Hashable)
+
 -- | Terms of the Swarm language.
 data Term phase
   = -- | The unit value.
@@ -121,8 +126,10 @@ data Term phase
     TConst Const
   | -- | A direction literal.
     TDir Direction
-  | -- | An integer literal.
-    TInt Integer
+  | -- | An integer literal, along with the base that was used to
+    --   write it.  The base is used when pretty-printing but
+    --   otherwise ignored.
+    TInt Integer IntegerBase
   | -- | An antiquoted Haskell variable name of type Integer.
     TAntiInt Text
   | -- | A text literal.

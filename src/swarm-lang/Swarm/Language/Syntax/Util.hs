@@ -131,7 +131,7 @@ traverseTerm fty floc = \case
   TUnit -> pure TUnit
   TConst c -> pure $ TConst c
   TDir d -> pure $ TDir d
-  TInt i -> pure $ TInt i
+  TInt i b -> pure $ TInt i b
   TAntiInt t -> pure $ TAntiInt t
   TText t -> pure $ TText t
   TAntiText t -> pure $ TAntiText t
