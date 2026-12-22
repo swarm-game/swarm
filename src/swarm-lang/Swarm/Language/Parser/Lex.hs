@@ -57,7 +57,6 @@ import Data.Text (Text)
 import Data.Text qualified as T
 import Swarm.Language.Parser.Core
 import Swarm.Language.Syntax
-import Swarm.Language.Syntax.AST (IntegerBase (..))
 import Swarm.Language.Syntax.Direction
 import Swarm.Language.TDVar (TDVar, mkTDVar)
 import Swarm.Language.Types (baseTyName)
