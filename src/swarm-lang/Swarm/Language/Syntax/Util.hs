@@ -82,8 +82,8 @@ mkOp' c t1 = TApp (TApp (TConst c) t1)
 -- | Turn function application chain into a list.
 --
 -- >>> syntaxWrap f = fmap (^. sTerm) . f . RSyntax NoLoc
--- >>> syntaxWrap unfoldApps (mkOp' Mul (TInt 1) (TInt 2)) -- 1 * 2
--- TConst Mul :| [TInt 1,TInt 2]
+-- >>> syntaxWrap unfoldApps (mkOp' Mul (TInt 1 Decimal) (TInt 2 Decimal)) -- 1 * 2
+-- TConst Mul :| [TInt 1 Decimal,TInt 2 Decimal]
 unfoldApps :: Syntax phase -> NonEmpty (Syntax phase)
 unfoldApps trm = NonEmpty.reverse . flip NonEmpty.unfoldr trm $ \case
   Syntax _ (SApp s1 s2) _ _ -> (s2, Just s1)
