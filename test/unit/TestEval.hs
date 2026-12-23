@@ -16,7 +16,7 @@ import Graphics.Vty.Input.Events qualified as V
 import Swarm.Game.State
 import Swarm.Game.Value (Valuable (..))
 import Swarm.Language.Key
-import Swarm.Language.Syntax.AST (Term (TInt), IntegerBase (Decimal))
+import Swarm.Language.Syntax.AST (IntegerBase (Decimal), Term (TInt))
 import Swarm.Language.Syntax.Direction
 import Swarm.Language.Types
 import Swarm.Language.Value
