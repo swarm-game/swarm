@@ -20,7 +20,7 @@ testQQ =
         assertEqual
           "numeric literal"
           ([astQ| 3 |] :: Syntax Raw)
-          (Syntax (SrcLoc Nothing 1 2) (TInt 3) mempty ())
+          (Syntax (SrcLoc Nothing 1 2) (TInt 3 Decimal) mempty ())
     , testCase "antiquoting for untyped AST quasiquotes" $
         let t :: Syntax Raw = [astQ| 3 + 6 |]
          in assertEqual

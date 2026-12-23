@@ -16,7 +16,7 @@ import Graphics.Vty.Input.Events qualified as V
 import Swarm.Game.State
 import Swarm.Game.Value (Valuable (..))
 import Swarm.Language.Key
-import Swarm.Language.Syntax.AST (Term (TInt))
+import Swarm.Language.Syntax.AST (Term (TInt), IntegerBase (Decimal))
 import Swarm.Language.Syntax.Direction
 import Swarm.Language.Types
 import Swarm.Language.Value
@@ -571,7 +571,7 @@ testEval g =
             ("default @(Cmd Int)" `evaluatesTo` VInt 0)
         , testCase
             "{Int}"
-            ("default @{Int}" `evaluatesTo` VDelay (TInt 0) emptyEnv)
+            ("default @{Int}" `evaluatesTo` VDelay (TInt 0 Decimal) emptyEnv)
         , testCase
             "tydef"
             ("tydef X = [x: Int, y: Text, z: Bool] end; default @X" `evaluatesTo` VRcd (M.fromList [("x", VInt 0), ("y", VText ""), ("z", VBool False)]))
