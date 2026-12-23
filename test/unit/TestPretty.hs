@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 -- |
 -- SPDX-License-Identifier: BSD-3-Clause
@@ -6,7 +7,9 @@
 -- Swarm unit tests
 module TestPretty where
 
+import Control.Lens ((^.))
 import Data.Fix (Fix (..))
+import Swarm.Language.Parser.QQ (astQ)
 import Swarm.Language.Syntax hiding (mkOp)
 import Swarm.Language.Types
 import Swarm.Pretty
@@ -20,14 +23,10 @@ testPrettyConst =
     "Language - pretty"
     [ testCase
         "operators #8 - function application unchanged"
-        ( equalPrettyLine @(Term Raw) "f say" $
-            TApp (TVar "f") (TConst Say)
-        )
+        (equalPrettyLine @(Term Raw) "f say" $ [astQ| f say |] ^. sTerm)
     , testCase
         "operators #8 - double function application unchanged"
-        ( equalPrettyLine @(Term Raw) "f () ()" $
-            TApp (TApp (TVar "f") TUnit) TUnit
-        )
+        (equalPrettyLine @(Term Raw) "f () ()" $ [astQ| f () () |] ^. sTerm)
     , testCase
         "operators #8 - embrace operator parameter"
         ( equalPrettyLine @(Term Raw) "f (==)" $
@@ -36,63 +35,53 @@ testPrettyConst =
     , testCase
         "operators #8 - unary negation"
         ( equalPrettyLine @(Term Raw) "-3" $
-            TApp (TConst Neg) (TInt 3)
+            TApp (TConst Neg) (TInt 3 Decimal)
         )
     , testCase
         "operators #8 - double unary negation"
         ( equalPrettyLine @(Term Raw) "-(-1)" $
             TApp (TConst Neg) $
-              TApp (TConst Neg) (TInt 1)
+              TApp (TConst Neg) (TInt 1 Decimal)
         )
     , testCase
         "operators #8 - unary negation with strongly fixing binary operator"
         ( equalPrettyLine "-1 ^ (-2)"
             . TApp (TConst Neg)
-            . mkOp' Exp (TInt 1)
-            $ TApp (TConst Neg) (TInt 2)
+            . mkOp' Exp (TInt 1 Decimal)
+            $ TApp (TConst Neg) (TInt 2 Decimal)
         )
     , testCase
         "operators #8 - unary negation with weakly fixing binary operator"
         ( equalPrettyLine "-(1 + -2)"
             . TApp (TConst Neg)
-            . mkOp' Add (TInt 1)
-            $ TApp (TConst Neg) (TInt 2)
+            . mkOp' Add (TInt 1 Decimal)
+            $ TApp (TConst Neg) (TInt 2 Decimal)
         )
     , testCase
         "operators #8 - simple infix operator"
-        ( equalPrettyLine "1 == 2" $
-            mkOp' Eq (TInt 1) (TInt 2)
-        )
+        (equalPrettyLine @(Term Raw) "1 == 2" $ [astQ| 1 == 2 |] ^. sTerm)
     , testCase
         "operators #8 - infix operator with less fixing inner operator"
-        ( equalPrettyLine "1 * (2 + 3)" $
-            mkOp' Mul (TInt 1) (mkOp' Add (TInt 2) (TInt 3))
-        )
+        (equalPrettyLine @(Term Raw) "1 * (2 + 3)" $ [astQ| 1 * (2 + 3) |] ^. sTerm)
     , testCase
         "operators #8 - infix operator with more fixing inner operator"
         ( equalPrettyLine "1 + 2 * 3" $
-            mkOp' Add (TInt 1) (mkOp' Mul (TInt 2) (TInt 3))
+            mkOp' Add (TInt 1 Decimal) (mkOp' Mul (TInt 2 Decimal) (TInt 3 Decimal))
         )
     , testCase
         "operators #8 - infix operator right associativity"
         ( equalPrettyLine "2 ^ 4 ^ 8" $
-            mkOp' Exp (TInt 2) (mkOp' Exp (TInt 4) (TInt 8))
+            mkOp' Exp (TInt 2 Decimal) (mkOp' Exp (TInt 4 Decimal) (TInt 8 Decimal))
         )
     , testCase
         "operators #8 - infix operator right associativity not applied to left"
-        ( equalPrettyLine "(2 ^ 4) ^ 8" $
-            mkOp' Exp (mkOp' Exp (TInt 2) (TInt 4)) (TInt 8)
-        )
+        (equalPrettyLine @(Term Raw) "(2 ^ 4) ^ 8" $ [astQ| (2 ^ 4) ^ 8 |] ^. sTerm)
     , testCase
         "pairs #225 - nested pairs are printed right-associative"
-        ( equalPrettyLine @(Term Raw) "(1, 2, 3)" $
-            TPair (TInt 1) (TPair (TInt 2) (TInt 3))
-        )
+        (equalPrettyLine @(Term Raw) "(1, 2, 3)" $ [astQ| (1, (2, 3)) |] ^. sTerm)
     , testCase
         "type ascription"
-        ( equalPrettyLine @(Term Raw) "1 : Int" $
-            TAnnotate (TInt 1) (mkTrivPoly TyInt)
-        )
+        (equalPrettyLine @(Term Raw) "1 : Int" $ [astQ| 1 : Int |] ^. sTerm)
     , testCase
         "lambda precedence (#1468)"
         ( equalPrettyLine "\\m. case m (\\x. x + 1) (\\y. y * 2)" $
@@ -101,8 +90,8 @@ testPrettyConst =
               Nothing
               ( TConst Case
                   :$: RTerm (TVar "m")
-                  :$: RTerm (TLam "x" Nothing (mkOp' Add (TVar "x") (TInt 1)))
-                  :$: RTerm (TLam "y" Nothing (mkOp' Mul (TVar "y") (TInt 2)))
+                  :$: RTerm (TLam "x" Nothing (mkOp' Add (TVar "x") (TInt 1 Decimal)))
+                  :$: RTerm (TLam "y" Nothing (mkOp' Mul (TVar "y") (TInt 2 Decimal)))
               )
         )
     , testGroup

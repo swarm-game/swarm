@@ -283,18 +283,18 @@ textLiteral = into <$> lexeme (char '"' >> manyTill L.charLiteral (char '"'))
 -- | Parse a positive integer literal token, in decimal, binary,
 --   octal, or hexadecimal notation.  Note that negation is handled as
 --   a separate operator.
-integer :: Parser Integer
+integer :: Parser (Integer, IntegerBase)
 integer =
   label "integer literal" $
     lexeme $ do
       n <-
         string "0b"
-          *> L.binary
+          *> ((,Binary) <$> L.binary)
           <|> string "0o"
-            *> L.octal
+            *> ((,Octal) <$> L.octal)
           <|> string "0x"
-            *> L.hexadecimal
-          <|> L.decimal
+            *> ((,Hexadecimal) <$> L.hexadecimal)
+          <|> ((,Decimal) <$> L.decimal)
       notFollowedBy alphaNumChar
       return n
 

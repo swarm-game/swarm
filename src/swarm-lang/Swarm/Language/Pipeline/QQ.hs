@@ -54,7 +54,7 @@ antiTermExp :: Term Elaborated -> Maybe TH.ExpQ
 antiTermExp (TAntiText v) =
   Just $ TH.appE (TH.conE (TH.mkName "TText")) (TH.varE (TH.mkName (from v)))
 antiTermExp (TAntiInt v) =
-  Just $ TH.appE (TH.conE (TH.mkName "TInt")) (TH.varE (TH.mkName (from v)))
+  Just $ TH.appE (TH.appE (TH.conE (TH.mkName "TInt")) (TH.varE (TH.mkName (from v)))) (TH.conE (TH.mkName "Decimal"))
 antiTermExp _ = Nothing
 
 -- At the moment, only antiquotation of literal text and ints are

@@ -87,6 +87,7 @@ module Swarm.Language.Syntax (
 
   -- * Terms
   Var,
+  IntegerBase (..),
   Term (..),
   mkOp,
   mkOp',

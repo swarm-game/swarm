@@ -1000,7 +1000,7 @@ infer s@(CSyntax l t cs) = addLocToTypeErr l $ case t of
   TConst Default -> throwTypeErr l UnsaturatedDefault
   TConst c -> Syntax l (TConst c) cs <$> (instantiate . toU $ inferConst c)
   TDir d -> return $ Syntax l (TDir d) cs UTyDir
-  TInt n -> return $ Syntax l (TInt n) cs UTyInt
+  TInt n b -> return $ Syntax l (TInt n b) cs UTyInt
   TAntiInt x -> return $ Syntax l (TAntiInt x) cs UTyInt
   TText x -> return $ Syntax l (TText x) cs UTyText
   TAntiText x -> return $ Syntax l (TAntiText x) cs UTyText

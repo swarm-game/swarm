@@ -585,7 +585,7 @@ stepCESK cesk = case cesk of
   -- into values.
   In TUnit _ s k -> return $ Out VUnit s k
   In (TDir d) _ s k -> return $ Out (VDir d) s k
-  In (TInt n) _ s k -> return $ Out (VInt n) s k
+  In (TInt n _) _ s k -> return $ Out (VInt n) s k
   In (TText str) _ s k -> return $ Out (VText str) s k
   In (TBool b) _ s k -> return $ Out (VBool b) s k
   In (TType ty) _ s k -> return $ Out (VType ty) s k

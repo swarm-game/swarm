@@ -59,7 +59,7 @@ requirements tdCtx ctx =
     -- capability.
     TUnit -> pure ()
     TDir d -> when (isCardinal d) $ add (singletonCap COrient)
-    TInt _ -> pure ()
+    TInt {} -> pure ()
     TAntiInt _ -> pure ()
     TText _ -> pure ()
     TAntiText _ -> pure ()

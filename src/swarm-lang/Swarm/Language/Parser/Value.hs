@@ -63,7 +63,7 @@ toValue :: (SwarmType phase ~ ()) => Term phase -> Maybe Value
 toValue = \case
   TUnit -> Just VUnit
   TDir d -> Just $ VDir d
-  TInt n -> Just $ VInt n
+  TInt n _ -> Just $ VInt n
   TText t -> Just $ VText t
   TBool b -> Just $ VBool b
   TApp (TConst c) t2 -> case c of
