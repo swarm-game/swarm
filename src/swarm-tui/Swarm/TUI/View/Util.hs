@@ -201,8 +201,14 @@ drawMarkdownWithLinks linkFocusRing d = do
   renderPara =
     flip evalState []
       . fmap vBox
-      . mapM (fmap (hBox . catMaybes) . mapM renderToken)
+      . mapM (fmap (renderLine . catMaybes) . mapM renderToken)
       . splitOn [Markdown.Newline]
+
+  -- Like hBox, except produce a widget that takes one line of
+  -- vertical space in the case of an empty list
+  renderLine :: [Widget Name] -> Widget Name
+  renderLine [] = txt " "
+  renderLine ws = hBox ws
 
   renderToken :: Markdown.OutputToken -> State [Markdown.TxtAttr] (Maybe (Widget Name))
   renderToken = \case
